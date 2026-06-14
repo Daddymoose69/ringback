@@ -1,11 +1,22 @@
 import { Resend } from 'resend'
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+}
+
 function buildEmailHtml(name: string, phone: string): string {
+  const safeName = escapeHtml(name)
+  const safePhone = escapeHtml(phone)
   return `
     <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;">
-      <h1 style="color:#0c4a6e;font-size:24px;margin-bottom:8px;">Hey ${name}, you're in.</h1>
+      <h1 style="color:#0c4a6e;font-size:24px;margin-bottom:8px;">Hey ${safeName}, you're in.</h1>
       <p style="color:#475569;margin-bottom:24px;">
-        You're on the Ringback waitlist. We'll text you at <strong>${phone}</strong> when beta opens.
+        You're on the Ringback waitlist. We'll text you at <strong>${safePhone}</strong> when beta opens.
       </p>
       <ul style="color:#475569;padding-left:20px;margin-bottom:24px;">
         <li>Your $79/mo price is locked in forever</li>

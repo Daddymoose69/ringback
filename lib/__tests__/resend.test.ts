@@ -7,14 +7,21 @@ jest.mock('resend', () => ({
 
 const mockSend = jest.fn()
 
-beforeEach(() => {
-  jest.resetAllMocks()
-  ;(Resend as jest.Mock).mockImplementation(() => ({
-    emails: { send: mockSend },
-  }))
-})
-
 describe('sendWaitlistConfirmation', () => {
+  const originalEnv = process.env
+
+  beforeEach(() => {
+    jest.resetAllMocks()
+    process.env = { ...originalEnv }
+    ;(Resend as jest.Mock).mockImplementation(() => ({
+      emails: { send: mockSend },
+    }))
+  })
+
+  afterEach(() => {
+    process.env = originalEnv
+  })
+
   it('sends email when RESEND_API_KEY is set', async () => {
     process.env.RESEND_API_KEY = 'test-key'
     process.env.FROM_EMAIL = 'hello@ringback.io'
@@ -30,8 +37,6 @@ describe('sendWaitlistConfirmation', () => {
         subject: expect.stringContaining('waitlist'),
       })
     )
-    delete process.env.RESEND_API_KEY
-    delete process.env.FROM_EMAIL
   })
 
   it('skips sending when RESEND_API_KEY is not set', async () => {
@@ -53,7 +58,6 @@ describe('sendWaitlistConfirmation', () => {
     expect(mockSend).toHaveBeenCalledWith(
       expect.objectContaining({ from: 'onboarding@resend.dev' })
     )
-    delete process.env.RESEND_API_KEY
   })
 
   it('catches and logs send errors without throwing', async () => {
@@ -67,7 +71,6 @@ describe('sendWaitlistConfirmation', () => {
 
     expect(consoleSpy).toHaveBeenCalled()
     consoleSpy.mockRestore()
-    delete process.env.RESEND_API_KEY
   })
 
   it('includes the recipient name and phone in the email HTML', async () => {
@@ -79,6 +82,5 @@ describe('sendWaitlistConfirmation', () => {
     const call = mockSend.mock.calls[0][0]
     expect(call.html).toContain('Eve')
     expect(call.html).toContain('555-1111')
-    delete process.env.RESEND_API_KEY
   })
 })
