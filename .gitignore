@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Waitlist signups (written at runtime — do not commit)
+waitlist.json
+waitlist.tmp.json
