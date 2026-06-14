@@ -161,9 +161,11 @@ Reusable, used in Hero and FooterCta.
 - Returns 429 with `{ error: "Too many requests" }` if exceeded
 
 **Storage:**
-- Reads `waitlist.json` (defaults to `{ "signups": [] }` if file missing)
+- File path: `process.env.NODE_ENV === 'production' ? '/tmp/waitlist.json' : path.join(process.cwd(), 'waitlist.json')`
+- Vercel's project root is read-only in serverless functions; `/tmp` is the only writable path in production
+- Reads file (defaults to `{ "signups": [] }` if missing)
 - Appends `{ email, phone, createdAt: ISO timestamp }`
-- Writes atomically: write to `waitlist.tmp.json`, then `fs.renameSync` to `waitlist.json`
+- Writes atomically: write to `<dir>/waitlist.tmp.json`, then `fs.renameSync` to `<dir>/waitlist.json`
 - Returns 200 `{ success: true }` on success
 
 **Error responses:**
@@ -181,7 +183,7 @@ Reusable, used in Hero and FooterCta.
 4. `vercel --prod` — zero-config Vercel deployment
 5. Custom domain: `ringback.io` (or placeholder until purchased)
 
-**Note:** `waitlist.json` is written at runtime on the Vercel server filesystem. On Vercel's serverless functions, the filesystem is ephemeral between cold starts — for production with real traffic, migrate to Vercel KV, Supabase, or PlanetScale. For beta/waitlist volumes this is acceptable.
+**Note:** In production (Vercel), the API writes to `/tmp/waitlist.json` — the only writable path in serverless functions. `/tmp` is ephemeral: data may be lost between cold starts. For a waitlist with low submission volume this is acceptable. When ready to productionize, migrate to Vercel KV, Supabase, or PlanetScale and swap the storage layer in `route.ts`.
 
 ---
 
