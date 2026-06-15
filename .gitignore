@@ -43,3 +43,7 @@ next-env.d.ts
 # Waitlist signups (written at runtime — do not commit)
 waitlist.json
 waitlist.tmp.json
+
+# Local tooling state (never commit)
+.claude/
+.superpowers/
