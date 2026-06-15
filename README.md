@@ -34,3 +34,32 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Environment Variables
+
+Add these to Vercel: **Project → Settings → Environment Variables**
+
+| Variable | Required | Description |
+|---|---|---|
+| `SUPABASE_URL` | Yes | From Supabase project Settings → API |
+| `SUPABASE_SERVICE_KEY` | Yes | Service role key (never expose to client) |
+| `RESEND_API_KEY` | No | From resend.com — email confirmation skipped if absent |
+| `FROM_EMAIL` | No | Sender address, e.g. `hello@ringback.io`. Falls back to `onboarding@resend.dev` |
+| `ADMIN_PASSWORD` | Yes | Plaintext password for `/admin` HTTP Basic Auth |
+| `NEXT_PUBLIC_FORMSPREE_ENDPOINT` | No | Formspree form ID for contact page — omit to use mailto fallback |
+
+### Supabase setup
+
+Run this SQL in Supabase SQL Editor to create the waitlist table:
+
+```sql
+create table waitlist_signups (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null,
+  email       text not null unique,
+  phone       text not null,
+  ip_hash     text,
+  created_at  timestamptz not null default now()
+);
+create index on waitlist_signups (created_at desc);
+```

@@ -2,6 +2,8 @@ import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import Nav from '@/components/Nav'
 
+export const dynamic = 'force-dynamic'
+
 interface SignupRow {
   id: string
   name: string
