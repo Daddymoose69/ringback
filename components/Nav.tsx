@@ -1,10 +1,23 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 export default function Nav() {
   const [featuresOpen, setFeaturesOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const featuresRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (featuresRef.current && !featuresRef.current.contains(e.target as Node)) {
+        setFeaturesOpen(false)
+      }
+    }
+    if (featuresOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [featuresOpen])
 
   return (
     <nav className="bg-white border-b border-slate-100 sticky top-0 z-50">
@@ -17,7 +30,7 @@ export default function Nav() {
         {/* Desktop links */}
         <div className="hidden md:flex items-center gap-6 text-sm text-slate-600">
           {/* Features dropdown */}
-          <div className="relative">
+          <div className="relative" ref={featuresRef}>
             <button
               aria-label="Features"
               onClick={() => setFeaturesOpen((o) => !o)}

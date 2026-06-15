@@ -29,6 +29,7 @@ export default async function AdminPage() {
     .from('waitlist_signups')
     .select('id, name, email, phone, created_at')
     .order('created_at', { ascending: false })
+    .limit(500)
 
   if (error || !data) {
     return (
